@@ -49,15 +49,16 @@ namespace Glory
         /* Initialize the library */
         if (!s_GLFWInitialized)
         {
-            glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_WAYLAND);
+            glfwSetErrorCallback(GLFWErrorCallback);
             int success = glfwInit();
             GLORY_CORE_ASSERT(success, "Failed to initialize GLFW!");
-            glfwSetErrorCallback(GLFWErrorCallback);
             s_GLFWInitialized = true;
         }
-
+        
+        glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_WAYLAND);
         /* Create a windowed mode window and its OpenGL context */
         m_Window = glfwCreateWindow((int)props.Width, (int)props.Height, props.Title.c_str(), NULL, NULL);
+        GLORY_CORE_ASSERT(m_Window, "Failed to create GLFW window!");
         glfwMakeContextCurrent(m_Window);
         glfwSetWindowUserPointer(m_Window, &m_Data);
 

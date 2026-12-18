@@ -14,6 +14,7 @@ namespace Glory
         GLORY_CORE_ASSERT(!s_application, "Failed to start the application");
         s_application = this;
         m_Window = std::unique_ptr<Window>(Window::Create());
+        m_Running = true;
         m_Window->SetEventCallback(BIND_EVENT_FN(OnEvent));
         EventManager::GetInstance().RegisterEventListenerFor<WindowCloseEvent>(BIND_EVENT_FN(OnWindowClose));
     }

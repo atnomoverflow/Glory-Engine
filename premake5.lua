@@ -1,133 +1,138 @@
-workspace " GloryEngine"
+workspace "GloryEngine"
     architecture "x64"
 
     configurations { "Debug", "Release" }
 
-outputdir = "%{cfg.buildcfg}-%{cfg.system}-%{cfg.architecture}"
+    outputdir = "%{cfg.buildcfg}-%{cfg.system}-%{cfg.architecture}"
 
-IncludeDir= {}
-
-IncludeDir["GLFW"]  = "GloryEngine/vendor/GLFW/include"
-IncludeDir["ImGui"] = "GloryEngine/vendor/imgui"
-
-
-include "GloryEngine/vendor/GLFW"
-include "GloryEngine/vendor/imgui"
+    IncludeDir = {}
+    IncludeDir["GLFW"] = "GloryEngine/vendor/GLFW/include"
+    IncludeDir["ImGui"] = "GloryEngine/vendor/imgui"
 
 
-project "GloryEngine"
-    location "%{prj.name}"
-    kind "SharedLib"
-    language "C++"
+    include "GloryEngine/vendor/GLFW"
+    include "GloryEngine/vendor/imgui"
 
-    targetdir ("bin/" .. outputdir .. "%{prj.name}")
-    objdir ("bin-int/" .. outputdir .. "%{prj.name}")
 
-    pchheader "%{prj.name}/src/pchge.hpp"
-    pchsource "%{prj.name}/src/pchge.cpp" 
+    project "GloryEngine"
+        location "%{prj.name}"
+        kind "SharedLib"
+        language "C++"
 
-    files { "%{prj.name}/src/**.hpp","%{prj.name}/src/**.h", "%{prj.name}/src/**.cpp" }
+        targetdir ("bin/" .. outputdir .. "%{prj.name}")
+        objdir ("bin-int/" .. outputdir .. "%{prj.name}")
 
-    includedirs
-    {
-        "%{prj.name}/src",
-        "%{prj.name}/vendor/spdlog/include",
-        "%{IncludeDir.GLFW}",
-        "%{IncludeDir.ImGui}"
-    }
+        pchheader "%{prj.name}/src/pchge.hpp"
+        pchsource "%{prj.name}/src/pchge.cpp"
 
-	links 
-	{ 
-		"GLFW",
-		"ImGui",
-	}
+        files
+        {
+            "%{prj.name}/src/**.hpp",
+            "%{prj.name}/src/**.h",
+            "%{prj.name}/src/**.cpp"
+        }
+
+        includedirs
+        {
+            "%{prj.name}/src",
+            "%{prj.name}/vendor/spdlog/include",
+            "%{IncludeDir.GLFW}",
+            "%{IncludeDir.ImGui}"
+        }
+
+        links
+        {
+            "GLFW",
+            "ImGui",
+        }
+
     filter "system:windows"
         cppdialect "C++20"
         staticruntime "On"
-		systemversion "latest"
+        systemversion "latest"
 
-		defines
-		{
-			"GLORY_PLATFORM_WINDOWS",
-			"GLORY_BUILD_DLL",
-			"GLFW_INCLUDE_NONE"
-		}
+        defines
+        {
+            "GLORY_PLATFORM_WINDOWS",
+            "GLORY_BUILD_DLL",
+            "GLFW_INCLUDE_NONE"
+        }
+
     filter "system:linux"
-        defines {
+        links { "vulkan" }
+        defines
+        {
             "GLORY_PLATFORM_LINUX",
             "GLORY_BUILD_SHARED",
-			"GLFW_INCLUDE_NONE"
+            "GLFW_INCLUDE_NONE"
         }
         cppdialect "C++20"
         staticruntime "On"
-		systemversion "latest"
+        systemversion "latest"
+        buildoptions { "-g -fPIC" }
         postbuildcommands
-		{
-			("{COPY} %{cfg.buildtarget.relpath} ../bin/" .. outputdir .. "/Sandbox")
-		}
+        {
+            "{COPY} %{cfg.buildtarget.relpath} ../bin/" .. outputdir .. "/Sandbox"
+        }
+
     filter "configurations:Debug"
         defines { "GLORY_DEBUG","DEBUG" }
-        buildoptions "/MDd"
+        -- using generic debug symbols; platform‑specific runtime (MD/MDd) is omitted
+        -- to avoid g++ errors on Linux.
         symbols "On"
 
     filter "configurations:Release"
-        defines { "NDEBUG" }
-        buildoptions "/MD"
+        defines "NDEBUG"
+        -- buildoptions "/MD"   -- removed for Linux compatibility
         optimize "On"
-project "Sandbox"
-	location "Sandbox"
-	kind "ConsoleApp"
-	language "C++"
 
-	targetdir ("bin/" .. outputdir .. "/%{prj.name}")
-	objdir ("obj/" .. outputdir .. "/%{prj.name}")
+    project "Sandbox"
+        location "Sandbox"
+        kind "ConsoleApp"
+        language "C++"
 
-	files
-	{
-		"%{prj.name}/src/**.hpp",
-		"%{prj.name}/src/**.cpp"
-	}
-    includedirs
-    {
-        "GloryEngine/vendor/spdlog/include",
-        "GloryEngine/src",
-    }
-    links{
-        "GloryEngine"
-    }
+        targetdir ("bin/" .. outputdir .. "/%{prj.name}")
+        objdir ("obj/" .. outputdir .. "/%{prj.name}")
 
-	filter "system:linux"
-		cppdialect "C++20"
-		staticruntime "On"
-		systemversion "latest"
-		defines
-		{
-			"GLORY_PLATFORM_LINUX",
+        files
+        {
+            "%{prj.name}/src/**.hpp",
+            "%{prj.name}/src/**.cpp"
+        }
+        includedirs
+        {
+            "GloryEngine/vendor/spdlog/include",
+            "GloryEngine/src",
+        }
+        links{
+            "GloryEngine"
+        }
+
+    filter "system:linux"
+        cppdialect "C++20"
+        staticruntime "On"
+        systemversion "latest"
+        defines
+        {
+            "GLORY_PLATFORM_LINUX",
             "GLORY_BUILD_SHARED",
             "GLFW_INCLUDE_NONE"
+        }
 
-		}
     filter "system:windows"
-		cppdialect "C++20"
-		staticruntime "On"
-		systemversion "latest"
+        cppdialect "C++20"
+        staticruntime "On"
+        systemversion "latest"
 
-		defines
-		{
-			"GLORY_PLATFORM_WINDOWS"
-		}
+        defines
+        {
+            "GLORY_PLATFORM_WINDOWS"
+        }
 
     filter "configurations:Debug"
         defines "GLORY_DEBUG"
-        buildoptions "/MDd"
         symbols "On"
 
     filter "configurations:Release"
         defines "GLORY_RELEASE"
-        buildoptions "/MD"
-        optimize "On"
-
-    filter "configurations:Dist"
-        defines "GLORY_DIST"
-        buildoptions "/MD"
         optimize "On"
