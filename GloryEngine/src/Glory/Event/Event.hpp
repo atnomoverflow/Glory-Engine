@@ -1,6 +1,7 @@
 #pragma once
 #include "pchge.hpp"
 #include "Glory/Core.hpp"
+#include <typeinfo>
 
 namespace Glory
 {
@@ -45,6 +46,8 @@ namespace Glory
     {
 
     public:
+
+        virtual ~Event() = default;
         virtual EventMetadata GetEventMetadata() const = 0;
         virtual int GetCategoryFlags() const = 0;
         inline bool IsCategory(const EventCategory catergory)
@@ -56,7 +59,7 @@ namespace Glory
             requires std::derived_from<EventType, Event> // C++20
         std::unique_ptr<EventType> Clone() const
         {
-            return std::make_unique<EventType>(*static_cast<const EventType *>(this));
+            return std::make_unique<EventType>(dynamic_cast<const EventType &>(*this));
         }
         virtual std::string ToString() const { return GetEventMetadata().name; }
 
