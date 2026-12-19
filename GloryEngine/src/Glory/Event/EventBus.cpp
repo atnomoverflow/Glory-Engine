@@ -12,7 +12,8 @@ namespace Glory
     {
         while (auto event = eventQueue.Pop())
         {
-            for (const auto &listener : m_Register)
+            const auto listeners = m_Register.GetSnapshot();
+            for (const auto &listener : listeners)
             {
                 if (listener->IsEventType(*event))
                     if (listener->DispatchEvent(*event))
